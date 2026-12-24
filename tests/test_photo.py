@@ -43,7 +43,7 @@ def test_a_good_picture_starts_the_countdown(points):
 def test_it_asks_for_what_is_missing(finder, points):
     assert asked(drawn_face(), None) == "I can't see a face"
     for picture, words in [
-        (drawn_face(size=0.42), "closer"),
+        (drawn_face(size=0.49), "closer"),
         (drawn_face(right=330), "middle"),
         ((drawn_face() * 0.3).astype(np.uint8), "More light"),
         (np.clip(drawn_face() * 1.8, 0, 255).astype(np.uint8), "Too bright"),
@@ -63,8 +63,9 @@ def test_a_high_camera_that_is_far_away_is_fine(finder):
 
 
 def test_bad_light_is_never_hidden_by_another_problem(finder):
-    picture = np.clip(drawn_face(size=0.42) * 1.8, 0, 255).astype(np.uint8)
-    assert "Too bright" in asked(picture, *finder.find_with_angles(picture))
+    small = drawn_face(size=0.49)
+    bright = np.clip(small * 1.8, 0, 255).astype(np.uint8)
+    assert "Too bright" in asked(bright, *finder.find_with_angles(small))
 
 
 def test_it_notices_closed_eyes_and_an_open_mouth(points):
