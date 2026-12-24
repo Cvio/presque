@@ -30,3 +30,6 @@ Every choice we made, in one line, with the reason. If you want to change one, a
 | D16 | Change the live picture directly, with code. No second photo is needed. Changes D4 for everything that is only paint. | It can't put things in the wrong place, it needs no graphics card, and it starts at once. The two photos of D4 are still the plan for bigger changes. |
 | D17 | One slider for each part, as on a character screen. "Older" and "younger" are only mixtures. | People want to choose for themselves, and to save what they made |
 | D18 | The screen is a page that only this PC can open, made with Python's own web server | No new package, and sliders look and work better there than in a camera window |
+| D19 | A second model says what is face, hair, or clothes | The first person who used it live saw gray on a black sweater, and a dark edge under the jaw. One fixed outline can't solve both. |
+| D20 | That model runs in the background, and its last answer follows the face | It is too slow for every picture |
+| D21 | A large face is worked on as a smaller copy, and only the change is added to the sharp picture | So the time stays the same, however close somebody sits |

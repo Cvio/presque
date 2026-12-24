@@ -52,13 +52,13 @@ cd D:\AI_Data\projects\presque
 uv sync
 ```
 
-This gets the program's building blocks. The first time can take a few minutes. Then get the file that knows what faces look like:
+This gets the program's building blocks. The first time can take a few minutes. Then get the two files that know what faces look like, about 20 MB:
 
 ```powershell
 uv run python tools/fetch_model.py
 ```
 
-**You should see** `Done:` and the name of the file. If you have it already, you see `It is there already`.
+**You should see** `Done:` for each file. If you have one already, you see `Already there`.
 
 ## Step 5: Look at yourself
 
@@ -79,7 +79,7 @@ Click on the window and press `q` to stop.
 | `Camera 0 gives no picture` | Another app uses it. Close it completely, also next to the clock at the bottom right. Video call apps often stay open there. |
 | `Camera 1 is almost black` | That is often the camera of a closed laptop. If you have no other one, open the laptop. |
 | You see the wrong camera | Add ` --camera 1` to the command, or another number |
-| `face_landmarker.task isn't there` | Do step 4 again |
+| A file `isn't there` | Do step 4 again |
 | `uv` isn't found | Close PowerShell and open it again |
 | No lines | Turn on a light, and look at the camera |
 

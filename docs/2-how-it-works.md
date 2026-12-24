@@ -25,7 +25,8 @@ About 30 times a second:
 1. **Find.** It finds 478 points on your face. Point 1 is always the tip of your nose, and point 13 is always your upper lip.
 2. **Calm.** The points shiver a tiny bit, also when you sit still. So it mixes each new guess with the last ones. When you move, it stops mixing, or the paint would be late.
 3. **Fit.** It works out where your beard, your forehead, and your cheeks are right now. Think of a drawing on a balloon: when the balloon moves, the drawing moves with it.
-4. **Paint.** It changes the colors there. It compares with your own skin next to it, so it fits the light in your room. It keeps the single hairs of a beard, and only takes their color away.
+4. **Look around.** A second model colors in the picture: face with beard, hair, neck, clothes. That is how a black beard is told from a black sweater. It is slow, so it runs next to the rest, and its last answer moves along with your face.
+5. **Paint.** It changes the colors there. It compares with your own skin next to it, so it fits the light in your room. It keeps the single hairs of a beard, and only takes their color away.
 
 [Make your character](4-your-character.md) shows all of this at work.
 

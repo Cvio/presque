@@ -21,7 +21,7 @@ import cv2
 import numpy as np
 
 from find_camera import find_camera, quiet
-from presque import LOOKS, Character, FaceFinder, Steady, change
+from presque import LOOKS, Character, FaceFinder, LiveParts, PartFinder, Steady, change
 
 ROOT = Path(__file__).resolve().parents[1]
 PAGE = Path(__file__).with_name("character_screen.html")
@@ -58,8 +58,10 @@ class Zoom:
 class Studio:
     """Takes pictures, changes the face, and keeps the newest one for the page."""
 
-    def __init__(self, read: Callable, finder: FaceFinder, folder: Path = ROOT) -> None:
-        self._read, self._finder = read, finder
+    def __init__(
+        self, read: Callable, finder: FaceFinder, parts: Callable, folder: Path = ROOT
+    ) -> None:
+        self._read, self._finder, self._parts = read, finder, parts
         self.characters, self.photos = folder / "characters", folder / "photos"
         self.character, self.real, self.zoom = LOOKS["you"], False, True
         self.face, self.ms, self.error = False, 0.0, ""
@@ -84,8 +86,9 @@ class Studio:
                     continue
                 start = time.perf_counter()
                 points = steady(self._finder.find(picture), round(1000 * start))
+                parts = self._parts(picture, points)
                 if points is not None and not self.real:
-                    picture = change(picture, points, self.character)
+                    picture = change(picture, points, self.character, parts)
                 if self.zoom:
                     picture = zoom(picture, points)
                 self.face, self.error = points is not None, ""
@@ -212,13 +215,16 @@ def make_server(studio: Studio, port: int) -> ThreadingHTTPServer:
                 pass  # The page was closed.
 
         def do_POST(self) -> None:
-            if not self._from_here():
-                return
             try:
-                length = int(self.headers.get("Content-Length") or 0)
-                if not 0 <= length <= LONGEST:
+                length = max(int(self.headers.get("Content-Length") or 0), 0)
+                # Listen to the end before saying no. Otherwise Windows may report a broken
+                # connection, and the answer is lost.
+                body = self.rfile.read(min(length, 100 * LONGEST))
+                if not self._from_here():
+                    return
+                if length > LONGEST:
                     raise ValueError("That is too much at once.")
-                sent = json.loads(self.rfile.read(length) or b"{}")
+                sent = json.loads(body or b"{}")
                 if not isinstance(sent, dict):
                     raise ValueError("That isn't a request that I know.")
                 self._do(sent)
@@ -282,6 +288,7 @@ def main() -> None:
     try:
         with quiet():
             finder = FaceFinder(ROOT / "models" / "face_landmarker.task")
+            parts = LiveParts(PartFinder(ROOT / "models" / "selfie_multiclass.tflite"))
             if options.photo:
                 before = ROOT / "photos" / "before.png"
                 if not before.is_file():
@@ -292,7 +299,7 @@ def main() -> None:
                 read = camera.read
     except OSError as error:
         sys.exit(f"\n{error}")
-    studio = Studio(read, finder)
+    studio = Studio(read, finder, parts)
     try:
         server = make_server(studio, options.port)
     except OSError:
@@ -304,7 +311,7 @@ def main() -> None:
     threading.Timer(0.5, webbrowser.open, [address]).start()
     try:
         worker.start()
-        with quiet():
+        with quiet(), parts:
             server.serve_forever(poll_interval=0.2)
     except KeyboardInterrupt:
         pass

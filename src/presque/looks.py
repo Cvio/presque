@@ -12,7 +12,8 @@ from dataclasses import asdict, dataclass, fields
 import cv2
 import numpy as np
 
-from presque.photo import EYES, OUTLINE
+from presque.parts import Parts
+from presque.photo import OUTLINE
 from presque.surface import TRIANGLES, facing
 
 LEFT, RIGHT = 234, 454
@@ -100,22 +101,40 @@ def _spots() -> tuple[np.ndarray, ...]:
 _SPOT_TRIANGLE, _SPOT_PLACE, _SPOT_SIZE, _SPOT_POWER = _spots()
 
 
+ENOUGH = 180  # Pixels. A wider face is worked on as a smaller copy.
+
+
 class _Face:
     """The part of a picture with the face, in Lab colors, and where things are in it."""
 
-    def __init__(self, picture: np.ndarray, points: np.ndarray) -> None:
+    def __init__(self, picture: np.ndarray, points: np.ndarray, parts: Parts | None) -> None:
         height, width = picture.shape[:2]
         flat = points[:, :2]
         self.size = max(float(np.linalg.norm(flat[RIGHT] - flat[LEFT])), 20.0)
-        low = np.floor(flat.min(axis=0) - 0.35 * self.size).astype(int)
-        high = np.ceil(flat.max(axis=0) + 0.2 * self.size).astype(int)
+        low = np.floor(flat.min(axis=0) - (0.4 * self.size, 0.7 * self.size)).astype(int)
+        high = np.ceil(flat.max(axis=0) + (0.4 * self.size, 0.6 * self.size)).astype(int)
         self.x, self.y = np.clip(low, 0, (width - 2, height - 2))
         self.x2, self.y2 = np.clip(high, (self.x + 2, self.y + 2), (width, height))
-        self.points = flat - (self.x, self.y)
-        self.seen = np.clip(facing(points) / 0.35, 0, 1)
         part = picture[self.y : self.y2, self.x : self.x2]
-        self.lab = cv2.cvtColor(part, cv2.COLOR_BGR2LAB).astype(np.float32)
-        self.shape = part.shape[:2]
+        # Only the change is worked out on the small copy. `put_back` adds it to the sharp
+        # original. So a face close to the camera isn't slow, and keeps its detail.
+        scale = min(ENOUGH / self.size, 1.0)
+        small = part
+        if scale < 1:
+            tall, wide = (max(round(side * scale), 2) for side in part.shape[:2])
+            small = cv2.resize(part, (wide, tall), interpolation=cv2.INTER_AREA)
+        self.size *= scale
+        self.points = (flat - (self.x, self.y)) * scale
+        toward = facing(points)
+        self.seen = np.clip(toward / 0.35, 0, 1)
+        self.hidden = np.clip(-toward / 0.3, 0, 1)[:, None]
+        self.lab = cv2.cvtColor(small, cv2.COLOR_BGR2LAB).astype(np.float32)
+        self.shape = small.shape[:2]
+        # Where the face with its beard is, and the hair. None if nobody looked.
+        self.whole = self.head_hair = None
+        if parts and parts.found_the_face():
+            self.whole = parts.layer("face", self.points, self.shape)
+            self.head_hair = parts.layer("hair", self.points, self.shape)
 
     def blur(self, layer: np.ndarray, share: float) -> np.ndarray:
         """Blur by a share of the face's width, so that near and far faces look the same."""
@@ -148,7 +167,8 @@ class _Face:
         share = np.clip(((edge - chin) @ up) / (up @ up) - 0.6, 0, 0.4) / 0.4
         edge += share[:, None] * up * 0.22
         holes = self.area(*EYE_EDGES, soft=0.012, grow=1.25) + self.area(LIPS, soft=0.012)
-        return self.area(edge, soft=0.03) * np.clip(1 - holes - self.brows(), 0, 1)
+        skin = self.area(edge, soft=0.03) * np.clip(1 - holes - self.brows(), 0, 1)
+        return skin if self.whole is None else skin * self.whole
 
     def brows(self) -> np.ndarray:
         return self.area(*BROWS, soft=0.015, grow=1.15)
@@ -157,11 +177,25 @@ class _Face:
         """Where a beard can grow, if there is one or not."""
         nose, down = self.points[2], self.points[152] - self.points[2]
         jaw = self.points[JAW]
-        # A beard is longer at the chin. At the sides, stay inside, away from the clothes.
         low = np.clip(((jaw - nose) @ down) / (down @ down), 0, 1)[:, None]
-        jaw = nose + (jaw - nose) * (0.95 + 0.14 * low**3)
-        shape = np.concatenate([jaw, self.points[ABOVE_BEARD]])
-        return self.area(shape, soft=0.02) * (1 - self.area(LIPS, soft=0.012))
+        if self.whole is None:
+            # A beard is longer at the chin. At the sides, stay away from the clothes.
+            jaw = nose + (jaw - nose) * (0.95 + 0.14 * low**3)
+        else:
+            # Go far over the jaw. The clothes and the neck are cut off below.
+            jaw = nose + (jaw - nose) * (1.02 + 0.4 * low)
+        above = self.points[ABOVE_BEARD]
+        if self.whole is not None:
+            # On a turned head, the far edge is behind the mouth. So push it out, past the
+            # face. What isn't face there is cut off too.
+            across = np.array([down[1], -down[0]]) / max(float(np.linalg.norm(down)), 1.0)
+            far, near = (LEFT, RIGHT) if self.hidden[LEFT] > self.hidden[RIGHT] else (RIGHT, LEFT)
+            out = np.sign((self.points[far] - self.points[near]) @ across) * across
+            jaw = jaw + self.hidden[JAW] * out * 0.4 * self.size
+            above = above + self.hidden[ABOVE_BEARD] * out * 0.4 * self.size
+        shape = np.concatenate([jaw, above])
+        beard = self.area(shape, soft=0.02) * (1 - self.area(LIPS, soft=0.012))
+        return beard if self.whole is None else beard * self.whole
 
     def skin_color(self) -> np.ndarray:
         """The usual color of this person's skin, in this light."""
@@ -214,9 +248,13 @@ class _Face:
         return self.blur(layer, 0.005)
 
     def put_back(self, picture: np.ndarray, lab: np.ndarray) -> np.ndarray:
-        part = cv2.cvtColor(np.clip(lab, 0, 255).astype(np.uint8), cv2.COLOR_LAB2BGR)
         done = picture.copy()
-        done[self.y : self.y2, self.x : self.x2] = part
+        part = done[self.y : self.y2, self.x : self.x2]
+        if lab.shape != part.shape:
+            more = cv2.resize(lab - self.lab, part.shape[1::-1], interpolation=cv2.INTER_LINEAR)
+            lab = cv2.add(cv2.cvtColor(part, cv2.COLOR_BGR2LAB).astype(np.float32), more)
+        # This rounds, and keeps every number between 0 and 255.
+        part[:] = cv2.cvtColor(cv2.convertScaleAbs(np.maximum(lab, 0)), cv2.COLOR_LAB2BGR)
         return done
 
 
@@ -249,10 +287,11 @@ def _draw(layer: np.ndarray, curve: np.ndarray, power: np.ndarray, width: float)
 class Character:
     """All ingredients. 0 is always the real you.
 
-    The first five go both ways, from -1 to 1. The rest go from 0 to 1.
+    The first six go both ways, from -1 to 1. The rest go from 0 to 1.
     """
 
-    beard: float = 0.0  # Darker, or gray.
+    hair: float = 0.0  # Darker, or gray.
+    beard: float = 0.0  # The same.
     eyebrows: float = 0.0  # Darker, or gray.
     lines: float = 0.0  # Smooth, or deep.
     eyes: float = 0.0  # Awake, or tired.
@@ -287,12 +326,12 @@ class Character:
         return asdict(self)
 
 
-BOTH_WAYS = ("beard", "eyebrows", "lines", "eyes", "skin")
+BOTH_WAYS = ("hair", "beard", "eyebrows", "lines", "eyes", "skin")
 
 LOOKS = {
     "you": Character(),
-    "younger": Character(beard=-0.8, eyebrows=-0.7, lines=-1.0, eyes=-1.0, skin=-1.0),
-    "older": Character(beard=1.0, eyebrows=0.9, lines=0.8, eyes=0.8, skin=0.9),
+    "younger": Character(hair=-0.6, beard=-0.8, eyebrows=-0.7, lines=-1.0, eyes=-1.0, skin=-1.0),
+    "older": Character(hair=0.9, beard=1.0, eyebrows=0.9, lines=0.8, eyes=0.8, skin=0.9),
     "star": Character(
         eyebrows=-0.7, lines=-0.9, eyes=-0.8, skin=-0.6, lipstick=0.85, eye_shadow=0.8, blush=0.6
     ),
@@ -312,14 +351,18 @@ def _lab(color: str) -> np.ndarray:
     return cv2.cvtColor(one, cv2.COLOR_BGR2LAB)[0, 0].astype(np.float32)
 
 
-def change(picture: np.ndarray, points: np.ndarray, character: Character) -> np.ndarray:
+def change(
+    picture: np.ndarray, points: np.ndarray, character: Character, parts: Parts | None = None
+) -> np.ndarray:
     """Return the picture with the character's face. The original stays as it is.
 
     points: from FaceFinder, best calmed by Steady.
+    parts: from PartFinder or LiveParts. Without it, the edge of a beard is a guess, and the
+        hair on the head can't be changed.
     """
     if character == LOOKS["you"]:
         return picture.copy()
-    face = _Face(picture, points)
+    face = _Face(picture, points, parts)
     lab = face.lab.copy()
     light = lab[..., 0]
     color = face.skin_color()
@@ -333,6 +376,8 @@ def change(picture: np.ndarray, points: np.ndarray, character: Character) -> np.
         spots = face.freckles() * bare * character.freckles
         for number, more in enumerate((-26, 5, 8)):
             lab[..., number] += more * spots
+    if face.head_hair is not None:
+        _hair(face, lab, face.head_hair, color[0], character.hair)
     for hair, value in ((beard, character.beard), (brows, character.eyebrows)):
         _hair(face, lab, hair, color[0], value)
     _makeup(face, lab, character)
@@ -378,7 +423,7 @@ def _skin(face: _Face, lab: np.ndarray, bare: np.ndarray, value: float) -> None:
 def _hair(face: _Face, lab: np.ndarray, hair: np.ndarray, skin_light: float, value: float) -> None:
     light = lab[..., 0]
     if value > 0:  # No color, and lighter. The single hairs stay.
-        strands = np.clip(light - face.blur(light, 0.05), -32, 40)
+        strands = np.clip(light - face.blur(light, 0.05), -24, 40)
         light += value * hair * 0.8 * (0.83 * skin_light + 0.9 * strands - 8 - light)
         for number, tint in ((1, 128.0), (2, 126.5)):
             lab[..., number] += value * hair * 0.92 * (tint - lab[..., number])

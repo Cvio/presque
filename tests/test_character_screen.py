@@ -36,7 +36,7 @@ class Camera:
 def page(tmp_path):
     camera = Camera()
     with FaceFinder() as finder:
-        studio = character_screen.Studio(camera, finder, tmp_path)
+        studio = character_screen.Studio(camera, finder, lambda *_: None, tmp_path)
         server = character_screen.make_server(studio, 0)
         threads = [threading.Thread(target=studio.work), threading.Thread(target=server.serve_forever)]
         for thread in threads:

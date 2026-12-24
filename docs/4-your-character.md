@@ -31,13 +31,13 @@ No camera at hand? Add ` --photo` to the command. It then uses [your photo](3-ta
 
 | Slider | To the left | To the right |
 | --- | --- | --- |
-| Beard, eyebrows | Darker | Gray |
+| Hair, beard, eyebrows | Darker | Gray |
 | Lines | Smoother skin | Deeper lines, and new ones |
 | Under the eyes | Awake | Tired |
 | Skin | Fresh | Pale |
 | Freckles, lipstick, eye shadow, blush | None | A lot |
 
-The middle of the first five is always the real you. Double-click a slider to go back there. The small colored boxes choose the colors.
+The middle of the first six is always the real you. Double-click a slider to go back there. The small colored boxes choose the colors.
 
 | Button | What it does |
 | --- | --- |
@@ -65,7 +65,6 @@ Git ignores both folders. The live video is never saved, and nothing leaves your
 
 - **Take a beard away.** It is makeup, and makeup can't remove hair.
 - **Change the shape of your face.** That is planned.
-- **Gray the hair on your head.** It only knows your face so far.
 - **Fix a very bright picture.** Plain white skin has no lines to make deeper.
 
 ## If something goes wrong
@@ -75,4 +74,5 @@ Git ignores both folders. The live video is never saved, and nothing leaves your
 | `No camera works right now` | The message says why. Often, a video call still has the camera. |
 | `Port 8082 is taken` | Presque is running already. Close that one first. |
 | The picture is jumpy | Close games and other big programs |
-| A part of your clothes turns gray | Your clothes are close to your beard, and just as dark. Lift your chin a little. |
+| A part of your clothes turns gray, or a part of your beard doesn't | Turn on more light, and move a little. If it stays, take a picture of it, and tell the developers. |
+| `isn't there. Get it with ...` | A new file is needed since you last used it. Run the command in the message. |

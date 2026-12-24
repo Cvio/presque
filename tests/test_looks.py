@@ -9,6 +9,7 @@ from drawn_face import drawn_face
 
 from presque import LOOKS, Character, FaceFinder, change
 from presque.looks import BOTH_WAYS
+from presque.parts import SIZE, Parts
 
 CHANGING = [name for name in LOOKS if name != "you"]
 
@@ -56,6 +57,65 @@ def test_an_older_beard_is_lighter_and_gray_and_a_younger_one_is_darker(finder):
     assert chin(younger(picture, points))[0] < light - 5
 
 
+def parts_of(points, face, hair) -> Parts:
+    """What the parts model would say, drawn by code. Each one is a list of ovals."""
+    scale, corner = SIZE / 560, np.array([360, 80])
+
+    def layer(ovals):
+        small = np.zeros((SIZE, SIZE), np.uint8)
+        for (x, y), axes, value in ovals:
+            middle = tuple(int(v) for v in np.rint((np.array([x, y]) - corner) * scale))
+            cv2.ellipse(small, middle, tuple(round(a * scale) for a in axes), 0, 0, 360, value, -1)
+        return small
+
+    inside = ((points[:, :2] - corner) * scale).astype(np.float32)
+    return Parts(layer(face), layer(hair), inside)
+
+
+FACE = [((640, 360), (140, 185), 255)]
+HAIR = [((640, 320), (158, 200), 255), ((640, 360), (140, 185), 0)]
+
+
+def test_a_dark_sweater_next_to_a_dark_beard_stays_dark(finder):
+    picture = bearded()
+    points = finder.find(picture)
+    cv2.rectangle(picture, (400, 470), (590, 720), (30, 26, 24), -1)  # Up to the beard.
+    sweater = np.s_[500:560, 440:535]
+    face = [((640, 360), (140, 185), 255), ((500, 600), (88, 130), 0)]
+    changed = change(picture, points, LOOKS["older"], parts_of(points, face, HAIR))
+    assert np.abs(changed[sweater].astype(int) - picture[sweater]).max() < 8
+    assert chin(changed)[0] > chin(picture)[0] + 40
+
+
+def test_a_long_beard_is_gray_to_its_end(finder):
+    picture = bearded()
+    points = finder.find(picture)
+    cv2.ellipse(picture, (640, 540), (70, 62), 0, 0, 360, (38, 50, 70), -1)  # Over the chin.
+    end = np.s_[572:590, 620:660]
+    face = [*FACE, ((640, 540), (70, 62), 255)]
+    without = change(picture, points, LOOKS["older"])
+    changed = change(picture, points, LOOKS["older"], parts_of(points, face, HAIR))
+    assert np.abs(without[end].astype(int) - picture[end]).mean() < 10
+    assert changed[end].mean() > picture[end].mean() + 40
+
+
+def test_the_hair_slider_needs_the_parts_and_leaves_the_background_alone(finder):
+    picture = drawn_face()
+    points, gray = finder.find(picture), Character(hair=1.0)
+    assert np.abs(change(picture, points, gray).astype(int) - picture).max() < 6
+    changed = change(picture, points, gray, parts_of(points, FACE, HAIR))
+    assert changed[140, 640].mean() > picture[140, 640].mean() + 40
+    assert np.abs(changed[60:100].astype(int) - picture[60:100]).max() < 6
+
+
+def test_an_answer_that_misses_the_face_is_not_used(finder):
+    picture = bearded()
+    points = finder.find(picture)
+    nothing = parts_of(points, [], [])
+    expected = change(picture, points, LOOKS["older"])
+    assert (change(picture, points, LOOKS["older"], nothing) == expected).all()
+
+
 def roughness(picture) -> float:
     """How much the forehead goes up and down: lines, but not light and shadow."""
     part = cv2.cvtColor(picture[225:285, 622:658], cv2.COLOR_BGR2GRAY).astype(float)
@@ -93,9 +153,10 @@ NUMBERS = [n for n, v in Character().as_dict().items() if isinstance(v, float)]
 def test_every_slider_does_something_and_more_does_more(finder, name):
     picture = bearded()
     points = finder.find(picture)
+    parts = parts_of(points, FACE, HAIR)
 
     def difference(value):
-        changed = change(picture, points, Character(**{name: value}))
+        changed = change(picture, points, Character(**{name: value}), parts)
         return np.abs(changed.astype(int) - picture).sum()
 
     for way in (1, -1) if name in BOTH_WAYS else (1,):

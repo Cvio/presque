@@ -48,7 +48,7 @@
 </main>
 <script>
 const $ = id => document.getElementById(id);
-const BOTH = {beard:["Beard","Darker","Gray"],eyebrows:["Eyebrows","Darker","Gray"],lines:["Lines","Smooth","Deep"],eyes:["Under the eyes","Awake","Tired"],skin:["Skin","Fresh","Pale"]};
+const BOTH = {hair:["Hair","Darker","Gray"],beard:["Beard","Darker","Gray"],eyebrows:["Eyebrows","Darker","Gray"],lines:["Lines","Smooth","Deep"],eyes:["Under the eyes","Awake","Tired"],skin:["Skin","Fresh","Pale"]};
 const ONE = {freckles:["Freckles"],lipstick:["Lipstick","lip_color"],eye_shadow:["Eye shadow","eye_color"],blush:["Blush"]};
 let now = {}, looks = {}, saved = {}, sending = false, again = false, hold = 0;
 function say(text, bad){ $("say").textContent = text; $("say").className = bad ? "bad" : ""; hold = Date.now() + 4000; }

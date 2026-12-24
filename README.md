@@ -22,7 +22,7 @@ You say it like "presk".
 | --- | --- | --- |
 | 1. Find the face | See a mask of lines follow your face | **Works** |
 | 2. Take the "before" photo | The app takes a good photo of you by itself | **Works** |
-| 3. The character screen | Change yourself with sliders, live, and save it | **Built.** Not tried live yet. |
+| 3. The character screen | Change yourself with sliders, live, and save it | **Works** |
 | 4. Make it look real | The light and the edges fit your room | Next |
 | 5. Put it into a video call | Together with a changed voice, in sync | Planned |
 | 6. Change the shape too | Changes that move the nose or the jaw | Planned |
