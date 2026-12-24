@@ -1,9 +1,11 @@
 """Stop the points from shivering, without making them late.
 
-The finder's guess is a tiny bit different in every picture, also when nobody moves. So
-we mix each new guess with the last ones. That makes a still face calm, but it would make
-a moving face late. So the mix changes: a slow point is mixed a lot, and a fast one hardly
-at all. The method is known as the "One Euro filter" (Casiez, Roussel, and Vogel, 2012).
+The finder's guess is a tiny bit different in every picture, also when nobody moves. So we
+look at how far each point jumped. A tiny jump is probably only shivering, so we take a
+small part of it. A bigger jump is a real movement, so we take all of it, at once.
+
+That is why a point can never be more than about 2 pixels late: as soon as it falls behind
+further than that, the jump is big, and it catches up in the same picture.
 """
 
 import math
@@ -16,40 +18,38 @@ LEFT, RIGHT = 234, 454  # The two sides of the face, to know how wide it is.
 class Steady:
     """Calms the points of one face. Give it every picture's points, in order.
 
-    calm: how much a still point is mixed. Lower is calmer.
-    quick: how fast the mixing stops when a point moves. Higher is quicker.
+    calm: how much a still point is mixed with the last ones. Lower is calmer.
+    shiver, movement: a jump smaller than the first is shivering, and one larger than the
+        second is a movement. In face widths, so that near and far faces work the same.
+        For a face of 280 pixels, these are about 2 and 6 pixels.
     """
 
-    def __init__(self, calm: float = 1.0, quick: float = 9.0) -> None:
-        self.calm, self.quick = calm, quick
+    def __init__(self, calm: float = 1.0, shiver: float = 0.007, movement: float = 0.021) -> None:
+        self.calm, self.shiver, self.movement = calm, shiver, movement
         self.reset()
 
     def reset(self) -> None:
         """Forget the last points."""
-        self._points = self._speed = self._time_ms = None
+        self._points = self._time_ms = None
 
     def __call__(self, points: np.ndarray | None, time_ms: int) -> np.ndarray | None:
         """Return the calmed points. None means that there was no face in this picture."""
         if points is None:
             self.reset()
             return None
-        if self._points is None or time_ms <= self._time_ms:
-            if self._points is None:
-                self._points, self._speed = points, np.zeros_like(points)
-                self._time_ms = time_ms
+        if self._points is None:
+            self._points, self._time_ms = points, time_ms
+        if time_ms <= self._time_ms:
             return self._points
         seconds = (time_ms - self._time_ms) / 1000
-        # In face widths a second, so that it works the same near and far from the camera.
-        width = max(float(np.linalg.norm(points[RIGHT] - points[LEFT])), 1.0)
-        speed = (points - self._points) / seconds / width
-        self._speed = self._speed + _share(1.0, seconds) * (speed - self._speed)
-        how_fast = np.linalg.norm(self._speed, axis=1, keepdims=True)
-        share = _share(self.calm + self.quick * how_fast, seconds)
-        self._points = (self._points + share * (points - self._points)).astype(np.float32)
+        jump = points - self._points
+        # Without the depth, because that is only a guess, and it shivers more.
+        width = max(float(np.linalg.norm((points[RIGHT] - points[LEFT])[:2])), 1.0)
+        far = np.linalg.norm(jump[:, :2], axis=1, keepdims=True) / width
+        moving = np.clip((far - self.shiver) / (self.movement - self.shiver), 0, 1)
+        moving = moving * moving * (3 - 2 * moving)  # Softly from one to the other.
+        still = 1 / (1 + 1 / (2 * math.pi * self.calm * seconds))
+        share = still + (1 - still) * moving
+        self._points = (self._points + share * jump).astype(np.float32)
         self._time_ms = time_ms
         return self._points
-
-
-def _share(per_second, seconds: float):
-    """How much of the new guess to take, from 0 (nothing) to 1 (all of it)."""
-    return 1 / (1 + 1 / (2 * math.pi * per_second * seconds))

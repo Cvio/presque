@@ -1,6 +1,7 @@
 """Calm when the face is still, and not late when it moves."""
 
 import numpy as np
+import pytest
 
 from presque import Steady
 
@@ -22,21 +23,18 @@ def test_a_still_face_gets_much_calmer():
     raw = [face() + random.normal(0, 0.8, (478, 2)) for _ in range(120)]
     calm = [steady(points, STEP * n) for n, points in enumerate(raw)]
     print(f"shiver: {shiver(raw[30:]):.2f} pixels before, {shiver(calm[30:]):.2f} after")
-    assert shiver(calm[30:]) < 0.4 * shiver(raw[30:])
+    assert shiver(calm[30:]) < 0.5 * shiver(raw[30:])
 
 
-def furthest_behind(pixels_a_second: float) -> float:
+@pytest.mark.parametrize("pixels_a_second", [60, 150, 600, 1200, 3000])
+def test_a_face_that_starts_to_move_is_not_late(pixels_a_second):
+    """Every picture counts, the first ones too. That is where you see it."""
     steady, late = Steady(), []
-    for n in range(60):
-        real = face() + (pixels_a_second * STEP * n / 1000, 0)
+    for n in range(40):
+        real = face() + (pixels_a_second * STEP * max(n - 10, 0) / 1000, 0)
         late.append(np.abs(steady(real, STEP * n) - real).max())
-    return max(late[10:])
-
-
-def test_a_moving_face_is_not_late():
-    slow, fast = furthest_behind(60), furthest_behind(600)
-    print(f"behind: {slow:.1f} pixels when slow, {fast:.1f} when fast")
-    assert slow < 4 and fast < 8
+    print(f"behind: {max(late):.1f} pixels at {pixels_a_second} a second")
+    assert max(late) < 3
 
 
 def test_only_the_part_that_moves_wakes_up():
@@ -45,7 +43,7 @@ def test_only_the_part_that_moves_wakes_up():
         points = face() + random.normal(0, 0.8, (478, 2))
         points[:40, 1] += 15 * np.sin(n / 3)  # Like lips that talk.
         seen.append(steady(points, STEP * n))
-    assert shiver(np.array(seen)[30:, 40:]) < 0.4
+    assert shiver(np.array(seen)[30:, 40:]) < 0.45
 
 
 def test_a_new_face_starts_fresh():

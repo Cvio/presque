@@ -40,7 +40,7 @@ def run(
             break
         start = time.perf_counter()
         now = round(1000 * start)
-        points = finder.find(picture, now)
+        points = finder.find(picture)
         calm = steady(points, now)
         points = calm if calming else points
         if points is not None:

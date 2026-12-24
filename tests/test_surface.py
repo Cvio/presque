@@ -15,7 +15,7 @@ RIGHT_EYE, LEFT_EYE, NOSE, FOREHEAD, LIPS = [33, 133], [263, 362], [1], [10], [1
 @pytest.fixture(scope="module")
 def ahead():
     with FaceFinder() as finder:
-        return finder.find(drawn_face(), 0)
+        return finder.find(drawn_face())
 
 
 def turned(points, degrees):

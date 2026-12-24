@@ -21,3 +21,5 @@ Every choice we made, in one line, with the reason. If you want to change one, a
 | D7 | The pages are written for people of every level, also none | People can help from the first day |
 | D8 | Calm the points, a lot when they are still, and hardly when they move | The first person who tried it saw the lines shiver. Our test with a drawn face hadn't shown that. Shivering lines are fine, but shivering wrinkles look alive. |
 | D9 | Leave out the parts of the face that turn away from the camera | On a turned head, the far edge was drawn across the far eye. The points were right, but that part is hidden behind the nose. |
+| D10 | Calm by how far a point jumps, not by how fast it moves. Changes the method of D8. | A person saw the eyes and lips arrive late in quick turns. Measuring speed takes a moment, so the start of a movement was up to 18 pixels late. Our test had skipped that moment. |
+| D11 | Look at each picture alone, without the finder's video mode | That mode smooths the points too, and was 2 to 3 pixels late by itself. It costs about 2 ms more for each picture. |
