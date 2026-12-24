@@ -20,7 +20,7 @@ You say it like "presk".
 
 | Step | What you can do after it | Status |
 | --- | --- | --- |
-| 1. Find the face | See a mask of lines follow your face | **Built.** Not tried on a person yet. |
+| 1. Find the face | See a mask of lines follow your face | **Works** |
 | 2. Take the "before" photo | The app takes a good photo of you by itself | Next |
 | 3. Paint the change | See yourself older, live | Planned |
 | 4. Make it look real | The light and the edges fit your room | Planned |

@@ -21,6 +21,7 @@ Presque changes the user's own face in a live picture, offline, on their own PC.
 - Write for somebody who has never programmed. Plain words, short sentences, and one idea in each.
 - Explain a special word the first time you use it, and add it to the word list in `docs/2-how-it-works.md`.
 - After every command, say what the reader should see.
+- Messages on the screen are writing too. Say what is wrong, the likely reason, and what to do next. Hide the notes that only a library's makers need.
 - No promises about things that aren't built. Say "planned".
 
 ## Hard rules
