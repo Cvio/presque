@@ -74,8 +74,9 @@ Click on the window and press `q` to stop.
 
 | What you see | What to do |
 | --- | --- |
-| `camera 0 doesn't open` | Close other programs that use the camera, such as a video call |
-| A black picture | You may have two cameras. Add ` --camera 1` to the command. |
+| `Camera 0 gives no picture` | Another app uses it. Close it completely, also next to the clock at the bottom right. Video call apps often stay open there. |
+| `Camera 1 is almost black` | That is often the camera of a closed laptop. If you have no other one, open the laptop. |
+| You see the wrong camera | Add ` --camera 1` to the command, or another number |
 | `face_landmarker.task isn't there` | Do step 4 again |
 | `uv` isn't found | Close PowerShell and open it again |
 | No lines | Turn on a light, and look at the camera |

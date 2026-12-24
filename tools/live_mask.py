@@ -6,6 +6,7 @@ Press q in the window to stop.
 """
 
 import argparse
+import sys
 import time
 from collections.abc import Callable
 from pathlib import Path
@@ -13,6 +14,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+from find_camera import find_camera, quiet
 from presque import FaceFinder, draw_mask
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -57,24 +59,24 @@ def show_in_window(picture: np.ndarray) -> bool:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="See a simple mask follow your face, live.")
-    parser.add_argument("--camera", type=int, default=0, help="0 is the first camera, 1 the next")
+    parser.add_argument(
+        "--camera", type=int, help="its number, such as 0 (default: the first one that works)"
+    )
     options = parser.parse_args()
-    try:
-        finder = FaceFinder(ROOT / "models" / "face_landmarker.task")
-    except FileNotFoundError as error:
-        parser.error(str(error))
-    camera = cv2.VideoCapture(options.camera)
-    if not camera.isOpened():
-        parser.error(f"camera {options.camera} doesn't open. Does another program use it?")
-    camera.set(cv2.CAP_PROP_FRAME_WIDTH, 1280)
-    camera.set(cv2.CAP_PROP_FRAME_HEIGHT, 720)
-    print("The window is open. Click on it, and press q to stop.")
-    try:
-        with finder:
+    print("Starting. This takes a few seconds ...")
+    with quiet():
+        try:
+            finder = FaceFinder(ROOT / "models" / "face_landmarker.task")
+            camera, number = find_camera(options.camera)
+        except OSError as error:
+            sys.exit(f"\n{error}")
+        try:
+            print(f"Ready, with camera {number}. Click on the window, and press q to stop.")
             pictures, faces, ms = run(camera.read, show_in_window, finder)
-    finally:
-        camera.release()
-        cv2.destroyAllWindows()
+        finally:
+            camera.release()
+            cv2.destroyAllWindows()
+            finder.close()
     print(f"{pictures} pictures, a face in {faces} of them, {ms:.0f} ms for each.")
 
 
