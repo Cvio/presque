@@ -1,0 +1,16 @@
+# Photos and videos of people never go into Git. Neither do downloaded models.
+/photos/
+/models/
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.heic
+*.mp4
+*.task
+
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+dist/

@@ -1,0 +1,21 @@
+# Decisions
+
+## Overview
+
+Every choice we made, in one line, with the reason. If you want to change one, add a new line that says so. Don't change an old one.
+
+## Outline
+
+- **[The list](#the-list):** all choices, oldest first.
+
+## The list
+
+| # | Choice | Why |
+| --- | --- | --- |
+| D1 | A project of its own. Other apps use it. | A problem with the face then can't break the voice or the call, and each part can be used alone. |
+| D2 | It changes the face of the person in front of the camera, and the app takes the "before" photo itself | So it isn't a tool for putting on somebody else's face. The camera and the light fit too. |
+| D3 | Realistic faces are for adults only. Children get cartoon faces. | A child's realistic face should not be changed or passed around. |
+| D4 | Paint only the difference between two photos | The person's own eyes, mouth, and expressions stay |
+| D5 | Everything runs on the user's own PC, with no internet after the setup | A face is private |
+| D6 | Tests use a face that is drawn by code | No photo of a real person is ever needed in the project |
+| D7 | The pages are written for people of every level, also none | People can help from the first day |

@@ -1,0 +1,23 @@
+[project]
+name = "presque"
+version = "0.1.0"
+description = "Change your own face in a live picture. Offline, on your own PC."
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "mediapipe>=1.5.0",
+    "numpy>=2.5.5",
+    "opencv-contrib-python>=5.1.0.95",
+]
+
+[build-system]
+requires = ["uv_build>=0.11.26,<0.12.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["tests"]
