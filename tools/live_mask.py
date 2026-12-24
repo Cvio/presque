@@ -15,11 +15,12 @@ import cv2
 import numpy as np
 
 from find_camera import find_camera, quiet
-from presque import FaceFinder, Steady, draw_mask
+from presque import FaceFinder, ShiverMeter, Steady, draw_mask
 
 ROOT = Path(__file__).resolve().parents[1]
 WINDOW = "Presque: q stops, s turns the calming off and on"
 calming = True  # The key s changes this.
+shiver: list[float | None] = [None, None]  # Before the calming, and after it.
 
 
 def run(
@@ -34,6 +35,7 @@ def run(
     pictures = faces = 0
     busy = 0.0
     going, steady = True, Steady()
+    before, after = ShiverMeter(), ShiverMeter()
     while going:
         ok, picture = read()
         if not ok:
@@ -42,6 +44,7 @@ def run(
         now = round(1000 * start)
         points = finder.find(picture)
         calm = steady(points, now)
+        shiver[:] = before(points), after(calm)
         points = calm if calming else points
         if points is not None:
             picture = draw_mask(picture, points)
@@ -55,10 +58,13 @@ def run(
 
 def show_in_window(picture: np.ndarray) -> bool:
     global calming
-    cv2.putText(
-        picture, f"calming {'ON' if calming else 'OFF'}", (20, 40),
-        cv2.FONT_HERSHEY_SIMPLEX, 1, (255, 255, 255), 2, cv2.LINE_AA,
-    )  # fmt: skip
+    words = [f"calming {'ON' if calming else 'OFF'}"]
+    if None not in shiver:
+        words.append(f"shiver: {shiver[0]:.1f} before, {shiver[1]:.1f} after")
+    for row, text in enumerate(words, start=1):
+        for color, thick in (((0, 0, 0), 5), ((255, 255, 255), 2)):  # A dark edge, to read it.
+            place, font = (20, 40 * row), cv2.FONT_HERSHEY_SIMPLEX
+            cv2.putText(picture, text, place, font, 1, color, thick, cv2.LINE_AA)
     cv2.imshow(WINDOW, picture)
     key = cv2.waitKey(1) & 0xFF
     if key == ord("q"):

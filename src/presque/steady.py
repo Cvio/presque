@@ -4,11 +4,12 @@ The finder's guess is a tiny bit different in every picture, also when nobody mo
 look at how far each point jumped. A tiny jump is probably only shivering, so we take a
 small part of it. A bigger jump is a real movement, so we take all of it, at once.
 
-That is why a point can never be more than about 2 pixels late: as soon as it falls behind
+That is why a point can never be more than about 4 pixels late: as soon as it falls behind
 further than that, the jump is big, and it catches up in the same picture.
 """
 
 import math
+from collections import deque
 
 import numpy as np
 
@@ -21,10 +22,10 @@ class Steady:
     calm: how much a still point is mixed with the last ones. Lower is calmer.
     shiver, movement: a jump smaller than the first is shivering, and one larger than the
         second is a movement. In face widths, so that near and far faces work the same.
-        For a face of 280 pixels, these are about 2 and 6 pixels.
+        For a face of 280 pixels, these are about 3 and 8 pixels.
     """
 
-    def __init__(self, calm: float = 1.0, shiver: float = 0.007, movement: float = 0.021) -> None:
+    def __init__(self, calm: float = 0.6, shiver: float = 0.012, movement: float = 0.03) -> None:
         self.calm, self.shiver, self.movement = calm, shiver, movement
         self.reset()
 
@@ -53,3 +54,22 @@ class Steady:
         self._points = (self._points + share * jump).astype(np.float32)
         self._time_ms = time_ms
         return self._points
+
+
+class ShiverMeter:
+    """Says how much a still face shivers, in pixels, over the last second or so."""
+
+    def __init__(self, pictures: int = 30) -> None:
+        self._last: deque[np.ndarray] = deque(maxlen=pictures)
+
+    def __call__(self, points: np.ndarray | None) -> float | None:
+        """Return the shiver, or None while there aren't enough pictures yet."""
+        if points is None:
+            self._last.clear()
+            return None
+        self._last.append(points[:, :2])
+        if len(self._last) < self._last.maxlen:
+            return None
+        # From one picture to the next. A slow movement of the head hardly counts then.
+        steps = np.diff(np.array(self._last), axis=0)
+        return float(np.linalg.norm(steps, axis=2).mean())
