@@ -44,9 +44,9 @@ If a key does nothing, click on the window first.
 
 | It wants | Because |
 | --- | --- |
-| Your face large enough, and in the middle | A small face has no detail to make older |
+| No spots that are too bright | They are plain white, so your skin is lost there. This is the most common problem: a lamp that is too close or too strong. |
 | Enough light, and the same on both sides | A shadow in the photo would be painted onto you, wherever you sit |
-| No spots that are too bright | They are plain white, so your skin is lost there |
+| Your face not too small, and in the middle | As large as in a call is enough |
 | Your head straight, looking into the camera | The program then sees both sides of your face equally well |
 | Eyes open, and mouth closed | That is the calm face that every other face starts from |
 | That you hold still | Otherwise the photo is blurred |

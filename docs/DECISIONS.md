@@ -25,3 +25,5 @@ Every choice we made, in one line, with the reason. If you want to change one, a
 | D11 | Look at each picture alone, without the finder's video mode | That mode smooths the points too, and was 2 to 3 pixels late by itself. It costs about 2 ms more for each picture. |
 | D12 | The program takes the photo by itself, but the space bar always takes it anyway | People can't press a button and hold still. And a program that is never happy is worse than a photo that isn't perfect. |
 | D13 | A new photo never replaces an old one | A good photo is hard to get twice |
+| D14 | Ask about the light first, and be less strict about the distance | The first person's camera is high and far away. The program kept saying "come closer", and never got to the real problem: 29% of the skin was plain white. |
+| D15 | Never change the camera's own settings | We tried to turn down its brightness from the program. One way of going back to automatic didn't work, and other apps use the same camera. |

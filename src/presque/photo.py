@@ -69,12 +69,14 @@ def look_at(picture: np.ndarray, points: np.ndarray, angles: tuple[float, float,
 # What must be right, in the order in which we ask for it: a short name, the test, and what
 # to do if it isn't right.
 CHECKS = (
-    ("close enough", lambda x: x.size >= 0.18, "Come a little closer"),
+    # The light comes first. It ruins a photo, and the other problems must not hide it.
+    ("enough light", lambda x: x.light >= 70, "More light, please. Best from the front."),
+    ("not too bright", lambda x: x.burned <= 0.06, "Too bright. Turn a lamp down, or away."),
+    ("even light", lambda x: x.uneven <= 1.4, "One side is dark. Turn to the light."),
+    # Not larger than in a call. The live face has no more detail than that either.
+    ("close enough", lambda x: x.size >= 0.11, "Come a little closer"),
     ("not too close", lambda x: x.size <= 0.42, "Go back a little"),
     ("in the middle", lambda x: x.off_center <= 0.14, "Move to the middle of the picture"),
-    ("enough light", lambda x: x.light >= 70, "More light, please. Best from the front."),
-    ("not too bright", lambda x: x.burned <= 0.06, "Too bright. Move away from the lamp."),
-    ("even light", lambda x: x.uneven <= 1.4, "One side is dark. Turn to the light."),
     ("looking ahead", lambda x: abs(x.sideways) <= 7, "Look straight into the camera"),
     ("head level", lambda x: abs(x.up) <= 14, "Lift or lower your chin a little"),
     ("not tilted", lambda x: abs(x.tilted) <= 6, "Hold your head straight up"),
