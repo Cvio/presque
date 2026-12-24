@@ -35,7 +35,7 @@ class Steady:
             return None
         if self._points is None or time_ms <= self._time_ms:
             if self._points is None:
-                self._points, self._speed = points, np.zeros((len(points), 1), np.float32)
+                self._points, self._speed = points, np.zeros_like(points)
                 self._time_ms = time_ms
             return self._points
         seconds = (time_ms - self._time_ms) / 1000

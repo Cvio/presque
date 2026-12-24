@@ -44,6 +44,7 @@ Many programs paste a whole other face over yours. Those can put anybody's face 
 | Hard for the program | Why |
 | --- | --- |
 | Turning your head | One photo doesn't show the side of your face |
+| The far side of a turned head | The points are guessed there, as if your head were made of glass. So Presque checks which parts face the camera, and leaves out the others. |
 | A hand in front of your mouth | The paint doesn't know about the hand |
 | Taking a beard away | The camera has never seen your chin, so the program has to invent it |
 | Beard and hair edges | They aren't smooth, and an edge that is a little off looks fake |

@@ -20,8 +20,8 @@ def finder():
 
 def test_the_points_are_on_the_right_parts(finder):
     points = finder.find(drawn_face(), 0)
-    assert points.shape == (478, 2)
-    assert abs(points[NOSE] - (640, 390)).max() < 40
+    assert points.shape == (478, 3)
+    assert abs(points[NOSE][:2] - (640, 390)).max() < 40
     assert points[RIGHT_EYE][0] < points[NOSE][0] < points[LEFT_EYE][0]
     assert points[CHIN][1] > points[NOSE][1] + 80
 
@@ -30,7 +30,7 @@ def test_the_points_move_with_the_face(finder):
     first = finder.find(drawn_face(), 0)
     for step in range(1, 21):
         points = finder.find(drawn_face(right=5 * step, down=2 * step), 33 * step)
-    moved = np.median(points - first, axis=0)
+    moved = np.median(points - first, axis=0)[:2]
     assert abs(moved - (100, 40)).max() < 6
 
 
@@ -41,7 +41,7 @@ def test_the_points_dont_shake_when_nothing_moves(finder):
         noise = random.normal(0, 4, (720, 1280, 3))  # Like a camera in a normal room.
         picture = np.clip(drawn_face() + noise, 0, 255).astype(np.uint8)
         seen.append(finder.find(picture, 33 * number))
-    shake = np.std(seen[10:], axis=0).mean()
+    shake = np.std(seen[10:], axis=0)[:, :2].mean()
     print(f"shake: {shake:.2f} pixels")
     assert shake < 1.0
 

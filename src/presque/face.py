@@ -36,7 +36,8 @@ class FaceFinder:
 
         time_ms: when the picture was taken. It must grow with every picture, because
             the finder uses the last picture to find the face faster in the next one.
-        The points have the shape (478, 2): how far right, and how far down, in pixels.
+        The points have the shape (478, 3): how far right, how far down, and how deep, in
+        pixels. The depth is a guess. Smaller is closer to the camera.
         Point number 1 is always the tip of the nose, number 13 the upper lip, and so on.
         """
         self._last_ms = max(time_ms, self._last_ms + 1)
@@ -46,7 +47,8 @@ class FaceFinder:
         if not faces:
             return None
         height, width = picture.shape[:2]
-        return np.array([(p.x * width, p.y * height) for p in faces[0]], np.float32)
+        # The library counts the depth in picture widths, like the first number.
+        return np.array([(p.x * width, p.y * height, p.z * width) for p in faces[0]], np.float32)
 
     def close(self) -> None:
         self._finder.close()
