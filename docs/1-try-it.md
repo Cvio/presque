@@ -68,6 +68,8 @@ uv run python tools/live_mask.py
 
 **You should see** a window with your camera's picture, like a mirror. Lines follow your eyes, eyebrows, lips, and the edge of your face. Nothing is saved.
 
+Press `s` to turn the calming off and on. With it off, the lines shiver a little more.
+
 Click on the window and press `q` to stop.
 
 ## If something goes wrong

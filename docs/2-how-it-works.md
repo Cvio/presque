@@ -29,10 +29,11 @@ Before the call, once:
 During the call, about 30 times a second:
 
 1. **Find.** It finds 478 points on your face. Point 1 is always the tip of your nose, and point 13 is always your upper lip.
-2. **Bend.** It bends the changes, so that they fit how you look right now. Think of a drawing on a balloon: when the balloon moves, the drawing moves with it.
-3. **Paint.** It paints them onto the picture, and fits them to the light in your room.
+2. **Calm.** The points shiver a tiny bit, also when you sit still. So it mixes each new guess with the last ones. When you move, it stops mixing, or the paint would be late.
+3. **Bend.** It bends the changes, so that they fit how you look right now. Think of a drawing on a balloon: when the balloon moves, the drawing moves with it.
+4. **Paint.** It paints them onto the picture, and fits them to the light in your room.
 
-**Only "find" is built today.** The rest is in [the plan](PLAN.md).
+**Only "find" and "calm" are built today.** The rest is in [the plan](PLAN.md).
 
 ## Why not just swap the face
 

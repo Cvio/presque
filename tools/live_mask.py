@@ -2,7 +2,7 @@
 
     uv run python tools/live_mask.py
 
-Press q in the window to stop.
+Press q in the window to stop, and s to turn the calming off and on.
 """
 
 import argparse
@@ -15,10 +15,11 @@ import cv2
 import numpy as np
 
 from find_camera import find_camera, quiet
-from presque import FaceFinder, draw_mask
+from presque import FaceFinder, Steady, draw_mask
 
 ROOT = Path(__file__).resolve().parents[1]
-WINDOW = "Presque: press q to stop"
+WINDOW = "Presque: q stops, s turns the calming off and on"
+calming = True  # The key s changes this.
 
 
 def run(
@@ -32,13 +33,16 @@ def run(
     """
     pictures = faces = 0
     busy = 0.0
-    going = True
+    going, steady = True, Steady()
     while going:
         ok, picture = read()
         if not ok:
             break
         start = time.perf_counter()
-        points = finder.find(picture, round(1000 * start))
+        now = round(1000 * start)
+        points = finder.find(picture, now)
+        calm = steady(points, now)
+        points = calm if calming else points
         if points is not None:
             picture = draw_mask(picture, points)
             faces += 1
@@ -50,9 +54,17 @@ def run(
 
 
 def show_in_window(picture: np.ndarray) -> bool:
+    global calming
+    cv2.putText(
+        picture, f"calming {'ON' if calming else 'OFF'}", (20, 40),
+        cv2.FONT_HERSHEY_SIMPLEX, 1, (255, 255, 255), 2, cv2.LINE_AA,
+    )  # fmt: skip
     cv2.imshow(WINDOW, picture)
-    if cv2.waitKey(1) & 0xFF == ord("q"):
+    key = cv2.waitKey(1) & 0xFF
+    if key == ord("q"):
         return False
+    if key == ord("s"):
+        calming = not calming
     # This also ends when somebody closes the window with the mouse.
     return cv2.getWindowProperty(WINDOW, cv2.WND_PROP_VISIBLE) >= 1
 

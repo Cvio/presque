@@ -30,3 +30,13 @@ def test_it_counts_faces_and_stops_when_asked():
 def test_it_stops_when_the_camera_stops():
     with FaceFinder() as finder:
         assert live_mask.run(lambda: (False, None), lambda _: True, finder)[0] == 0
+
+
+def test_the_keys_s_and_q(monkeypatch):
+    keys = iter([ord("s"), ord("s"), ord("q")])
+    monkeypatch.setattr(live_mask.cv2, "imshow", lambda *_: None)
+    monkeypatch.setattr(live_mask.cv2, "waitKey", lambda _: next(keys))
+    monkeypatch.setattr(live_mask.cv2, "getWindowProperty", lambda *_: 1)
+    assert live_mask.calming and live_mask.show_in_window(drawn_face())
+    assert not live_mask.calming and live_mask.show_in_window(drawn_face())
+    assert live_mask.calming and not live_mask.show_in_window(drawn_face())

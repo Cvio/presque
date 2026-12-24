@@ -2,5 +2,6 @@
 
 from presque.face import FaceFinder
 from presque.mask import draw_mask
+from presque.steady import Steady
 
-__all__ = ["FaceFinder", "draw_mask"]
+__all__ = ["FaceFinder", "Steady", "draw_mask"]

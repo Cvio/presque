@@ -19,3 +19,4 @@ Every choice we made, in one line, with the reason. If you want to change one, a
 | D5 | Everything runs on the user's own PC, with no internet after the setup | A face is private |
 | D6 | Tests use a face that is drawn by code | No photo of a real person is ever needed in the project |
 | D7 | The pages are written for people of every level, also none | People can help from the first day |
+| D8 | Calm the points, a lot when they are still, and hardly when they move | The first person who tried it saw the lines shiver. Our test with a drawn face hadn't shown that. Shivering lines are fine, but shivering wrinkles look alive. |
