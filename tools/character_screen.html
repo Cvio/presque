@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Presque: your character</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{--bg:#14161b;--panel:#1f232b;--text:#f0f1f4;--soft:#b3b8c4;--line:#3a404d;--key:#ffb86b}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 system-ui,sans-serif}
+  main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:20px;max-width:1500px;margin:auto;padding:20px}
+  h1{font-size:22px;margin:0 0 12px}h1 small{font-weight:400;color:var(--soft);font-size:15px}
+  h2{font-size:15px;margin:20px 0 8px}
+  #stage{position:sticky;top:20px;align-self:start}
+  img{display:block;width:100%;border-radius:12px;background:#000;aspect-ratio:16/9;object-fit:contain}
+  .bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  button,input[type=text]{font:inherit;color:var(--text);background:#2c323d;border:1px solid var(--line);border-radius:8px;padding:8px 14px}
+  button{cursor:pointer}button:hover{background:#38404e}
+  button[aria-pressed=true]{background:var(--key);border-color:var(--key);color:#22170a;font-weight:600}
+  :focus-visible{outline:3px solid var(--key);outline-offset:2px}
+  aside{background:var(--panel);border-radius:12px;padding:4px 18px 18px}
+  .row{margin:12px 0}
+  .row label{display:flex;justify-content:space-between;align-items:center;font-weight:600}
+  .ends{display:flex;justify-content:space-between;color:var(--soft);font-size:13px}
+  input[type=range]{width:100%;accent-color:var(--key);margin:6px 0 0;height:22px}
+  input[type=color]{width:44px;height:28px;padding:0;border:1px solid var(--line);border-radius:6px;background:none}
+  #say{min-height:1.5em;margin:12px 0 0;color:var(--soft)}#say.bad{color:#ffb4a8}
+  #saved span{display:inline-flex}#saved .x{border-radius:0 8px 8px 0;border-left:0;padding:8px 10px}#saved .pick{border-radius:8px 0 0 8px}
+  form{display:flex;gap:8px}form input{flex:1;min-width:0}
+  @media(max-width:900px){main{grid-template-columns:1fr;padding:12px}#stage{top:0;z-index:1;background:var(--bg);padding-bottom:8px}img{max-height:45vh}}
+</style></head>
+<body><main>
+  <section id="stage">
+    <h1>Presque <small>almost you</small></h1>
+    <img src="/video" alt="You, live, with your character's face">
+    <div class="bar">
+      <button id="real" aria-pressed="false">Show the real me</button>
+      <button id="zoom" aria-pressed="true">Follow my face</button>
+      <button id="picture">Take a picture</button>
+      <button id="stop">Stop</button>
+    </div>
+    <p id="say" role="status">Starting ...</p>
+  </section>
+  <aside>
+    <h2>Start from</h2><div class="bar" id="looks"></div>
+    <h2>My characters</h2><div class="bar" id="saved"></div>
+    <form id="save" class="bar"><input type="text" id="name" maxlength="40" placeholder="Name this one" aria-label="Name of the character"><button>Save</button></form>
+    <h2>Face</h2><div id="both"></div>
+    <h2>Extras</h2><div id="one"></div>
+  </aside>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const BOTH = {beard:["Beard","Darker","Gray"],eyebrows:["Eyebrows","Darker","Gray"],lines:["Lines","Smooth","Deep"],eyes:["Under the eyes","Awake","Tired"],skin:["Skin","Fresh","Pale"]};
+const ONE = {freckles:["Freckles"],lipstick:["Lipstick","lip_color"],eye_shadow:["Eye shadow","eye_color"],blush:["Blush"]};
+let now = {}, looks = {}, saved = {}, sending = false, again = false, hold = 0;
+function say(text, bad){ $("say").textContent = text; $("say").className = bad ? "bad" : ""; hold = Date.now() + 4000; }
+async function post(path, body){
+  try {
+    const answer = await fetch(path, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body || {})});
+    const got = await answer.json();
+    if (!answer.ok) { say(got.error, true); return null; }
+    return got;
+  } catch { say("Presque has stopped. Start it again in PowerShell.", true); return null; }
+}
+async function send(){
+  if (sending) { again = true; return; }
+  sending = true;
+  do { again = false; await post("/character", now); } while (again);
+  sending = false;
+}
+const same = (a, b) => Object.keys(a).every(key => a[key] === b[key]);
+function show(){
+  for (const key in now) if ($(key)) $(key).value = key.endsWith("_color") ? now[key] : Math.round(100 * now[key]);
+  for (const button of document.querySelectorAll("[data-look]")) button.setAttribute("aria-pressed", same(looks[button.dataset.look], now));
+  for (const button of document.querySelectorAll("[data-saved]")) button.setAttribute("aria-pressed", same(saved[button.dataset.saved], now));
+}
+function pick(character){ now = {...character}; show(); send(); }
+function slider(key, [name, left, right], low){
+  const row = document.createElement("div"); row.className = "row";
+  const label = document.createElement("label"); label.htmlFor = key; label.textContent = name;
+  const input = Object.assign(document.createElement("input"), {type:"range", id:key, min:low, max:100, step:5});
+  input.oninput = () => { now[key] = input.value / 100; show(); send(); };
+  input.ondblclick = () => { now[key] = 0; show(); send(); };
+  row.append(label, input);
+  if (low < 0) {
+    const ends = document.createElement("div"); ends.className = "ends";
+    for (const text of [left, "you", right]) ends.append(Object.assign(document.createElement("span"), {textContent:text}));
+    row.append(ends);
+  } else if (left) {
+    const color = Object.assign(document.createElement("input"), {type:"color", id:left}); color.setAttribute("aria-label", name + " color");
+    color.oninput = () => { now[left] = color.value; show(); send(); };
+    label.append(color);
+  }
+  return row;
+}
+function showSaved(){
+  $("saved").replaceChildren(...Object.keys(saved).map(name => {
+    const both = document.createElement("span");
+    const use = Object.assign(document.createElement("button"), {textContent:name, className:"pick"}); use.dataset.saved = name; use.onclick = () => pick(saved[name]);
+    const gone = Object.assign(document.createElement("button"), {textContent:"×", className:"x"}); gone.setAttribute("aria-label", "Delete " + name);
+    gone.onclick = async () => { if (!confirm(`Delete the character "${name}"?`)) return; const got = await post("/delete", {name}); if (got) { saved = got.saved; showSaved(); } };
+    both.append(use, gone); return both;
+  }));
+  if (!Object.keys(saved).length) $("saved").textContent = "None yet. Move some sliders, then save it below.";
+  show();
+}
+$("save").onsubmit = async event => {
+  event.preventDefault(); const name = $("name").value.trim();
+  const got = await post("/save", {name});
+  if (got) { saved = got.saved; $("name").value = ""; showSaved(); say(`Saved "${name}".`); }
+};
+for (const id of ["real", "zoom"]) $(id).onclick = async () => {
+  const on = $(id).getAttribute("aria-pressed") !== "true";
+  if (await post("/" + id, {on})) $(id).setAttribute("aria-pressed", on);
+};
+$("picture").onclick = async () => { const got = await post("/picture"); if (got) say(`Saved in the photos folder: ${got.name}`); };
+$("stop").onclick = async () => { if (await post("/stop")) { clearInterval(timer); document.querySelector("img").removeAttribute("src"); say("Stopped. You can close this page."); } };
+const timer = setInterval(async () => {
+  if (Date.now() < hold) return;
+  try {
+    const s = await (await fetch("/status")).json();
+    $("say").className = s.error || !s.face ? "bad" : "";
+    $("say").textContent = s.error || (!s.face ? "I can't see a face. Look at the camera, and check the light." : s.ms > 40 ? `This PC needs ${s.ms} ms for each picture, so it may look jumpy. Close other big programs.` : "Double-click a slider to put it back to you.");
+  } catch { $("say").className = "bad"; $("say").textContent = "Presque has stopped. Start it again in PowerShell."; }
+}, 700);
+for (const key in BOTH) $("both").append(slider(key, BOTH[key], -100));
+for (const key in ONE) $("one").append(slider(key, ONE[key], 0));
+fetch("/start").then(r => r.json()).then(got => {
+  ({looks, saved, now} = got);
+  for (const id of ["real", "zoom"]) $(id).setAttribute("aria-pressed", got[id]);
+  $("looks").replaceChildren(...Object.keys(looks).map(name => {
+    const button = Object.assign(document.createElement("button"), {textContent:name[0].toUpperCase() + name.slice(1)});
+    button.dataset.look = name; button.onclick = () => pick(looks[name]); return button;
+  }));
+  showSaved();
+});
+</script></body></html>

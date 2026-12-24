@@ -2,7 +2,7 @@
 
 ## Overview
 
-The program helps you to take a good photo of yourself, and presses the button by itself. This is the *before* photo: the one that an image program makes older later. It takes about 2 minutes.
+The program helps you to take a good photo of yourself, and presses the button by itself. This is the *before* photo: the calm picture of you that every change can start from. It takes about 2 minutes.
 
 ## Outline
 

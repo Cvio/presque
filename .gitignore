@@ -1,5 +1,6 @@
 # Photos and videos of people never go into Git. Neither do downloaded models.
 /photos/
+/characters/
 /models/
 *.png
 *.jpg

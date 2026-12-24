@@ -50,9 +50,12 @@ def facing(points: np.ndarray) -> np.ndarray:
     """
     a, b, c = (points[TRIANGLES[:, corner]] for corner in range(3))
     outward = np.cross(b - a, c - a)
-    at_points = np.zeros((len(points), 3))
-    for corner in range(3):
-        np.add.at(at_points, TRIANGLES[:, corner], outward)
+    # Add up the directions of all triangles around each point.
+    corners = TRIANGLES.T.ravel()
+    at_points = np.stack(
+        [np.bincount(corners, np.tile(outward[:, axis], 3), len(points)) for axis in range(3)],
+        axis=1,
+    )
     length = np.linalg.norm(at_points, axis=1)
     toward = -at_points[:, 2] / np.maximum(length, 1e-9)
     # The finder only works when it sees the nose. So the nose tells which side is out.

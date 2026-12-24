@@ -4,7 +4,7 @@
 
 ## Overview
 
-Presque will change **your own face** in a live picture: you, but older. You, but without the beard. Almost you. It runs on your own PC, and no picture ever leaves it. Today, it can follow your face, and take your photo.
+Presque will change **your own face** in a live picture: you, but older. You, but without the beard. Almost you. It runs on your own PC, and no picture ever leaves it. Today, it has a character screen: sliders for your beard, your lines, your skin, and some makeup, live.
 
 You say it like "presk".
 
@@ -21,9 +21,9 @@ You say it like "presk".
 | Step | What you can do after it | Status |
 | --- | --- | --- |
 | 1. Find the face | See a mask of lines follow your face | **Works** |
-| 2. Take the "before" photo | The app takes a good photo of you by itself | **Built.** Not tried on a person yet. |
-| 3. Paint the change | See yourself older, live | Next |
-| 4. Make it look real | The light and the edges fit your room | Planned |
+| 2. Take the "before" photo | The app takes a good photo of you by itself | **Works** |
+| 3. The character screen | Change yourself with sliders, live, and save it | **Built.** Not tried live yet. |
+| 4. Make it look real | The light and the edges fit your room | Next |
 | 5. Put it into a video call | Together with a changed voice, in sync | Planned |
 | 6. Change the shape too | Changes that move the nose or the jaw | Planned |
 | 7. Cartoon faces | Drive a drawn character | Planned |
@@ -41,10 +41,10 @@ uv run python tools/fetch_model.py
 ```
 
 ```powershell
-uv run python tools/live_mask.py
+uv run python tools/character_screen.py
 ```
 
-Press `q` in the window to stop.
+A page opens in your browser. Press Stop there to end it.
 
 ## Pages
 
@@ -53,6 +53,7 @@ Press `q` in the window to stop.
 | [Try it](docs/1-try-it.md) | From an empty PC to a mask on your face |
 | [How it works](docs/2-how-it-works.md) | The idea in plain words, with every new word explained |
 | [Take your photo](docs/3-take-your-photo.md) | The program helps you, and presses the button |
+| [Make your character](docs/4-your-character.md) | The sliders, and how to save what you made |
 | [The plan](docs/PLAN.md) | What we build next, and how we know that it works |
 | [Decisions](docs/DECISIONS.md) | Every choice, and why |
 | [Licenses to check](docs/LICENSE_REVIEW.md) | What we use from others |

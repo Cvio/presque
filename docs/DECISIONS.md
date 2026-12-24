@@ -27,3 +27,6 @@ Every choice we made, in one line, with the reason. If you want to change one, a
 | D13 | A new photo never replaces an old one | A good photo is hard to get twice |
 | D14 | Ask about the light first, and be less strict about the distance | The first person's camera is high and far away. The program kept saying "come closer", and never got to the real problem: 29% of the skin was plain white. |
 | D15 | Never change the camera's own settings | We tried to turn down its brightness from the program. One way of going back to automatic didn't work, and other apps use the same camera. |
+| D16 | Change the live picture directly, with code. No second photo is needed. Changes D4 for everything that is only paint. | It can't put things in the wrong place, it needs no graphics card, and it starts at once. The two photos of D4 are still the plan for bigger changes. |
+| D17 | One slider for each part, as on a character screen. "Older" and "younger" are only mixtures. | People want to choose for themselves, and to save what they made |
+| D18 | The screen is a page that only this PC can open, made with Python's own web server | No new package, and sliders look and work better there than in a camera window |
