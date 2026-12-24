@@ -89,4 +89,4 @@ Turn your head slowly to one side. When do the lines let go? Try a hand in front
 
 Those are the places where the older face will have trouble too. If you write them down, you have made your first contribution.
 
-**Next:** [How it works](2-how-it-works.md)
+**Next:** [How it works](2-how-it-works.md), or [take your photo](3-take-your-photo.md)

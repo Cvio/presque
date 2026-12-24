@@ -29,6 +29,7 @@ class FaceFinder:
             # them late. `Steady` does it better.
             running_mode=vision.RunningMode.IMAGE,
             num_faces=1,
+            output_facial_transformation_matrixes=True,
         )
         self._finder = vision.FaceLandmarker.create_from_options(options)
 
@@ -39,14 +40,29 @@ class FaceFinder:
         pixels. The depth is a guess. Smaller is closer to the camera.
         Point number 1 is always the tip of the nose, number 13 the upper lip, and so on.
         """
+        return self.find_with_angles(picture)[0]
+
+    def find_with_angles(
+        self, picture: np.ndarray
+    ) -> tuple[np.ndarray | None, tuple[float, float, float] | None]:
+        """Return the points, and how the head is turned: sideways, up or down, tilted.
+
+        The angles are in degrees. All three are 0 when the face looks into the camera.
+        """
         colors = cv2.cvtColor(picture, cv2.COLOR_BGR2RGB)
         image = mediapipe.Image(image_format=mediapipe.ImageFormat.SRGB, data=colors)
-        faces = self._finder.detect(image).face_landmarks
-        if not faces:
-            return None
+        found = self._finder.detect(image)
+        if not found.face_landmarks:
+            return None, None
         height, width = picture.shape[:2]
         # The library counts the depth in picture widths, like the first number.
-        return np.array([(p.x * width, p.y * height, p.z * width) for p in faces[0]], np.float32)
+        points = [(p.x * width, p.y * height, p.z * width) for p in found.face_landmarks[0]]
+        turn = np.asarray(found.facial_transformation_matrixes[0])[:3, :3]
+        right, ahead = turn[:, 0], turn[:, 2]  # Where the ear and the nose point to.
+        sideways = np.degrees(np.arctan2(ahead[0], ahead[2]))
+        up = np.degrees(np.arctan2(ahead[1], np.hypot(ahead[0], ahead[2])))
+        tilted = np.degrees(np.arctan2(right[1], right[0]))
+        return np.array(points, np.float32), (float(sideways), float(up), float(tilted))
 
     def close(self) -> None:
         self._finder.close()

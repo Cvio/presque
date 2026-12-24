@@ -2,6 +2,7 @@
 
 from presque.face import FaceFinder
 from presque.mask import draw_mask
+from presque.photo import Photographer
 from presque.steady import ShiverMeter, Steady
 
-__all__ = ["FaceFinder", "ShiverMeter", "Steady", "draw_mask"]
+__all__ = ["FaceFinder", "Photographer", "ShiverMeter", "Steady", "draw_mask"]

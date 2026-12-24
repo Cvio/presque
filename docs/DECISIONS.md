@@ -23,3 +23,5 @@ Every choice we made, in one line, with the reason. If you want to change one, a
 | D9 | Leave out the parts of the face that turn away from the camera | On a turned head, the far edge was drawn across the far eye. The points were right, but that part is hidden behind the nose. |
 | D10 | Calm by how far a point jumps, not by how fast it moves. Changes the method of D8. | A person saw the eyes and lips arrive late in quick turns. Measuring speed takes a moment, so the start of a movement was up to 18 pixels late. Our test had skipped that moment. |
 | D11 | Look at each picture alone, without the finder's video mode | That mode smooths the points too, and was 2 to 3 pixels late by itself. It costs about 2 ms more for each picture. |
+| D12 | The program takes the photo by itself, but the space bar always takes it anyway | People can't press a button and hold still. And a program that is never happy is worse than a photo that isn't perfect. |
+| D13 | A new photo never replaces an old one | A good photo is hard to get twice |

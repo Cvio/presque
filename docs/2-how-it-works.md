@@ -33,7 +33,7 @@ During the call, about 30 times a second:
 3. **Bend.** It bends the changes, so that they fit how you look right now. Think of a drawing on a balloon: when the balloon moves, the drawing moves with it.
 4. **Paint.** It paints them onto the picture, and fits them to the light in your room.
 
-**Only "find" and "calm" are built today.** The rest is in [the plan](PLAN.md).
+**Today, the photo, "find", and "calm" are built.** [Take your photo](3-take-your-photo.md) shows the first one. The rest is in [the plan](PLAN.md).
 
 ## Why not just swap the face
 
