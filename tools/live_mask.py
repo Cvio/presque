@@ -60,7 +60,7 @@ def show_in_window(picture: np.ndarray) -> bool:
     global calming
     words = [f"calming {'ON' if calming else 'OFF'}"]
     if None not in shiver:
-        words.append(f"shiver: {shiver[0]:.1f} before, {shiver[1]:.1f} after")
+        words.append(f"shiver: {shiver[0]:.1f} without calming, {shiver[1]:.1f} with it")
     for row, text in enumerate(words, start=1):
         for color, thick in (((0, 0, 0), 5), ((255, 255, 255), 2)):  # A dark edge, to read it.
             place, font = (20, 40 * row), cv2.FONT_HERSHEY_SIMPLEX

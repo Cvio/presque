@@ -68,7 +68,7 @@ uv run python tools/live_mask.py
 
 **You should see** a window with your camera's picture, like a mirror. Lines follow your eyes, eyebrows, lips, and the edge of your face. Nothing is saved.
 
-Press `s` to turn the calming off and on. With it off, the lines shiver a little more. The numbers at the top say how much, in pixels, while you sit still.
+Press `s` to turn the calming off and on. With it off, the lines shiver a little more. The two numbers at the top say how much, in pixels, without the calming and with it. They are for a still face, and they are always both there.
 
 Click on the window and press `q` to stop.
 
